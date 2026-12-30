@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/tokens.dart';
+
 enum SButtonType {
   primary,
   success,
@@ -36,19 +38,19 @@ class SButton extends StatelessWidget {
   Color _getBackgroundColor() {
     switch (type) {
       case SButtonType.primary:
-        return const Color(0xFF2D5AF1);
+        return SimpleWidgetTokens.primary;
       case SButtonType.success:
-        return const Color(0xFF52B35E);
+        return SimpleWidgetTokens.success;
       case SButtonType.warning:
-        return const Color(0xFFFCC202);
+        return SimpleWidgetTokens.warning;
       case SButtonType.danger:
-        return const Color(0xFFFF0200);
+        return SimpleWidgetTokens.danger;
       case SButtonType.info:
-        return const Color(0xFF909399);
+        return SimpleWidgetTokens.info;
       case SButtonType.text:
         return Colors.transparent;
       case SButtonType.defaultColor:
-        return const Color(0xFFF0F0F0);
+        return SimpleWidgetTokens.defaultColor;
     }
   }
 
@@ -58,40 +60,20 @@ class SButton extends StatelessWidget {
       case SButtonType.success:
       case SButtonType.danger:
       case SButtonType.info:
-        return Colors.white;
+        return SimpleWidgetTokens.textPrimary;
       case SButtonType.warning:
-        return const Color(0xFF333333);
       case SButtonType.text:
-        return const Color(0xFF333333);
       case SButtonType.defaultColor:
-        return const Color(0xFF333333);
+        return SimpleWidgetTokens.textDefault;
     }
   }
 
   double _getHeight() {
-    switch (size) {
-      case SButtonSize.large:
-        return 40.0;
-      case SButtonSize.middle:
-        return 35.0;
-      case SButtonSize.small:
-        return 30.0;
-      case SButtonSize.mini:
-        return 25.0;
-    }
+    return SimpleWidgetTokens.getSizeByName(_sizeName);
   }
 
   double _getFontSize() {
-    switch (size) {
-      case SButtonSize.large:
-        return 15.0;
-      case SButtonSize.middle:
-        return 14.0;
-      case SButtonSize.small:
-        return 13.0;
-      case SButtonSize.mini:
-        return 12.0;
-    }
+    return SimpleWidgetTokens.getFontSizeByName(_sizeName);
   }
 
   double _getPadding() {
@@ -107,18 +89,43 @@ class SButton extends StatelessWidget {
     }
   }
 
+  String get _sizeName {
+    switch (size) {
+      case SButtonSize.large:
+        return 'large';
+      case SButtonSize.middle:
+        return 'middle';
+      case SButtonSize.small:
+        return 'small';
+      case SButtonSize.mini:
+        return 'mini';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final background = _getBackgroundColor();
+    final foreground = _getTextColor();
+
     return GestureDetector(
       onTap: disabled ? null : onPressed,
       child: Container(
         height: _getHeight(),
         padding: EdgeInsets.symmetric(horizontal: _getPadding()),
         decoration: BoxDecoration(
-          color: disabled ? _getBackgroundColor().withOpacity(0.5) : _getBackgroundColor(),
-          borderRadius: BorderRadius.circular(2),
+          color: disabled ? background.withOpacity(0.5) : background,
+          borderRadius: BorderRadius.circular(SimpleWidgetTokens.borderRadius),
         ),
-        child: Center(child: child),
+        // The child is usually a Text, but it can be any widget, so the colour
+        // and the font size are applied through the ambient text style rather
+        // than by rebuilding the child.
+        child: DefaultTextStyle.merge(
+          style: TextStyle(
+            color: foreground,
+            fontSize: _getFontSize(),
+          ),
+          child: Center(child: child),
+        ),
       ),
     );
   }
