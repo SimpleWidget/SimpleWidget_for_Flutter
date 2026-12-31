@@ -31,28 +31,28 @@ class DemoPage extends StatelessWidget {
         title: const Text('SimpleWidget for Flutter'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: Center(
+      body: const Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
+            Text(
               'SimpleWidget Flutter Demo',
               style: TextStyle(fontSize: 24),
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             SButton(
               type: SButtonType.primary,
-              child: const Text('Primary'),
+              child: Text('Primary'),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             SButton(
               type: SButtonType.success,
-              child: const Text('Success'),
+              child: Text('Success'),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             SButton(
               type: SButtonType.danger,
-              child: const Text('Danger'),
+              child: Text('Danger'),
             ),
           ],
         ),
