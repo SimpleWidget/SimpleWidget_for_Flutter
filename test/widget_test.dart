@@ -1,30 +1,99 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:simple_widget/main.dart';
+import 'package:simple_widget/simple_widget.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  group('SButton', () {
+    testWidgets('renders its child', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SButton(child: Text('Press me')),
+          ),
+        ),
+      );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      expect(find.text('Press me'), findsOneWidget);
+    });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    testWidgets('calls onPressed when tapped', (tester) async {
+      var pressed = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SButton(
+              onPressed: () => pressed++,
+              child: const Text('Press me'),
+            ),
+          ),
+        ),
+      );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+      await tester.tap(find.text('Press me'));
+      expect(pressed, 1);
+    });
+
+    testWidgets('does not call onPressed when disabled', (tester) async {
+      var pressed = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SButton(
+              disabled: true,
+              onPressed: () => pressed++,
+              child: const Text('Press me'),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Press me'));
+      expect(pressed, 0);
+    });
+
+    testWidgets('applies the text colour of its type', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: SButton(
+              type: SButtonType.primary,
+              child: Text('Press me'),
+            ),
+          ),
+        ),
+      );
+
+      final text = tester.widget<Text>(find.text('Press me'));
+      // The button sets the colour through the ambient text style, so the
+      // label itself carries no colour of its own.
+      expect(text.style, isNull);
+      final context = tester.element(find.text('Press me'));
+      expect(
+        DefaultTextStyle.of(context).style.color,
+        SimpleWidgetTokens.textPrimary,
+      );
+    });
+
+    testWidgets('scales its height with its size', (tester) async {
+      Future<double> heightOf(SButtonSize size) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SButton(size: size, child: const Text('Press me')),
+            ),
+          ),
+        );
+        return tester.getSize(find.byType(SButton)).height;
+      }
+
+      final large = await heightOf(SButtonSize.large);
+      final middle = await heightOf(SButtonSize.middle);
+      final small = await heightOf(SButtonSize.small);
+      final mini = await heightOf(SButtonSize.mini);
+
+      expect(large, greaterThan(middle));
+      expect(middle, greaterThan(small));
+      expect(small, greaterThan(mini));
+    });
   });
 }
